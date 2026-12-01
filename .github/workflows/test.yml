@@ -27,7 +27,7 @@ jobs:
         run:
           go test -v -tags=llvm${{ matrix.llvm }}
       - name: Test default LLVM
-        if: matrix.llvm == 20
+        if: matrix.llvm == 22
         run:
           go test -v
   test-linux:
@@ -52,7 +52,7 @@ jobs:
         run:
           go test -v -tags=llvm${{ matrix.llvm }}
       - name: Test default LLVM
-        if: matrix.llvm == 20
+        if: matrix.llvm == 22
         run:
           go test -v
   test-linux-fedora:
@@ -78,7 +78,3 @@ jobs:
       - name: Test LLVM ${{ matrix.llvm }}
         run:
           go test -v -tags=llvm${{ matrix.llvm }}
-      - name: Test default LLVM
-        if: matrix.llvm == 20
-        run:
-          go test -v
