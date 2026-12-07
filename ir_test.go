@@ -360,3 +360,44 @@ func TestConstDataArray(t *testing.T) {
 		t.Errorf("all zero data: got %s, want zeroinitializer", zero.String())
 	}
 }
+
+func TestAppendToUsed(t *testing.T) {
+	ctx := NewContext()
+	defer ctx.Dispose()
+	mod := ctx.NewModule("")
+	defer mod.Dispose()
+
+	ftyp := FunctionType(ctx.VoidType(), nil, false)
+	a := AddFunction(mod, "a", ftyp)
+	b := AddFunction(mod, "b", ftyp)
+	g := AddGlobal(mod, ctx.Int32Type(), "g")
+
+	mod.AppendToUsed(a, g)
+	mod.AppendToUsed(a, b)
+	mod.AppendToCompilerUsed(b)
+
+	for _, tc := range []struct {
+		name string
+		want []Value
+	}{
+		{"llvm.used", []Value{a, g, b}},
+		{"llvm.compiler.used", []Value{b}},
+	} {
+		used := mod.NamedGlobal(tc.name)
+		if used.IsNil() {
+			t.Fatalf("%s is missing", tc.name)
+		}
+		if section := used.Section(); section != "llvm.metadata" {
+			t.Errorf("%s: got section %q, want \"llvm.metadata\"", tc.name, section)
+		}
+		init := used.Initializer()
+		if n := init.OperandsCount(); n != len(tc.want) {
+			t.Fatalf("%s: got %d values, want %d", tc.name, n, len(tc.want))
+		}
+		for i, want := range tc.want {
+			if got := init.Operand(i); got.C != want.C {
+				t.Errorf("%s: value %d is %s, want %s", tc.name, i, got.Name(), want.Name())
+			}
+		}
+	}
+}

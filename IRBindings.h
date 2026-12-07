@@ -76,6 +76,13 @@ const char *LLVMGoDISubprogramGetName(LLVMMetadataRef Subprogram, unsigned *Len)
 const char *LLVMGoDISubprogramGetLinkageName(LLVMMetadataRef Subprogram,
                                              unsigned *Len);
 
+// LLVMGoAppendToUsed adds the global values to llvm.used.
+void LLVMGoAppendToUsed(LLVMModuleRef M, LLVMValueRef *Values, unsigned Count);
+
+// LLVMGoAppendToCompilerUsed adds the global values to llvm.compiler.used.
+void LLVMGoAppendToCompilerUsed(LLVMModuleRef M, LLVMValueRef *Values,
+                                unsigned Count);
+
 LLVMValueRef LLVMGoGetInlineAsm(LLVMTypeRef Ty, char *AsmString,
                                 size_t AsmStringSize, char *Constraints,
                                 size_t ConstraintsSize, LLVMBool HasSideEffects,
