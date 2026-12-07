@@ -22,6 +22,7 @@
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
+#include "llvm/Transforms/Utils/ModuleUtils.h"
 
 using namespace llvm;
 
@@ -135,4 +136,21 @@ const char *LLVMGoDISubprogramGetLinkageName(LLVMMetadataRef Subprogram,
   StringRef Name = unwrap<DISubprogram>(Subprogram)->getLinkageName();
   *Len = Name.size();
   return Name.data();
+}
+
+static SmallVector<GlobalValue *, 8> unwrapGlobalValues(LLVMValueRef *Values,
+                                                        unsigned Count) {
+  SmallVector<GlobalValue *, 8> GVs;
+  for (unsigned i = 0; i < Count; i++)
+    GVs.push_back(unwrap<GlobalValue>(Values[i]));
+  return GVs;
+}
+
+void LLVMGoAppendToUsed(LLVMModuleRef M, LLVMValueRef *Values, unsigned Count) {
+  appendToUsed(*unwrap(M), unwrapGlobalValues(Values, Count));
+}
+
+void LLVMGoAppendToCompilerUsed(LLVMModuleRef M, LLVMValueRef *Values,
+                                unsigned Count) {
+  appendToCompilerUsed(*unwrap(M), unwrapGlobalValues(Values, Count));
 }

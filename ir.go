@@ -1036,6 +1036,19 @@ func (m Module) NamedGlobal(name string) (v Value) {
 	return
 }
 
+// AppendToUsed adds the global values to the llvm.used list of the module.
+func (m Module) AppendToUsed(values ...Value) {
+	ptr, n := llvmValueRefs(values)
+	C.LLVMGoAppendToUsed(m.C, ptr, n)
+}
+
+// AppendToCompilerUsed adds the global values to the llvm.compiler.used list
+// of the module.
+func (m Module) AppendToCompilerUsed(values ...Value) {
+	ptr, n := llvmValueRefs(values)
+	C.LLVMGoAppendToCompilerUsed(m.C, ptr, n)
+}
+
 func (m Module) FirstGlobal() (v Value)   { v.C = C.LLVMGetFirstGlobal(m.C); return }
 func (m Module) LastGlobal() (v Value)    { v.C = C.LLVMGetLastGlobal(m.C); return }
 func NextGlobal(v Value) (rv Value)       { rv.C = C.LLVMGetNextGlobal(v.C); return }
