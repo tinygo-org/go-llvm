@@ -1,4 +1,4 @@
-//go:build !byollvm && llvm20
+//go:build !byollvm && !nixllvm && llvm20
 
 package llvm
 
