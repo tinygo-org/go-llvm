@@ -73,6 +73,7 @@ type (
 	AtomicRMWBinOp      C.LLVMAtomicRMWBinOp
 	AtomicOrdering      C.LLVMAtomicOrdering
 	TypeKind            C.LLVMTypeKind
+	ValueKind           C.LLVMValueKind
 	Linkage             C.LLVMLinkage
 	Visibility          C.LLVMVisibility
 	CallConv            C.LLVMCallConv
@@ -264,6 +265,36 @@ const (
 	X86_MMXTypeKind   TypeKind = 15 // Removed in LLVM 20.
 	TargetExtTypeKind TypeKind = 20 // LLVM 16 and later.
 	ByteTypeKind      TypeKind = 21 // LLVM 23 and later.
+)
+
+//-------------------------------------------------------------------------
+// llvm.ValueKind
+//-------------------------------------------------------------------------
+
+const (
+	ArgumentValueKind              ValueKind = C.LLVMArgumentValueKind
+	BasicBlockValueKind            ValueKind = C.LLVMBasicBlockValueKind
+	FunctionValueKind              ValueKind = C.LLVMFunctionValueKind
+	GlobalAliasValueKind           ValueKind = C.LLVMGlobalAliasValueKind
+	GlobalIFuncValueKind           ValueKind = C.LLVMGlobalIFuncValueKind
+	GlobalVariableValueKind        ValueKind = C.LLVMGlobalVariableValueKind
+	BlockAddressValueKind          ValueKind = C.LLVMBlockAddressValueKind
+	ConstantExprValueKind          ValueKind = C.LLVMConstantExprValueKind
+	ConstantArrayValueKind         ValueKind = C.LLVMConstantArrayValueKind
+	ConstantStructValueKind        ValueKind = C.LLVMConstantStructValueKind
+	ConstantVectorValueKind        ValueKind = C.LLVMConstantVectorValueKind
+	UndefValueValueKind            ValueKind = C.LLVMUndefValueValueKind
+	ConstantAggregateZeroValueKind ValueKind = C.LLVMConstantAggregateZeroValueKind
+	ConstantDataArrayValueKind     ValueKind = C.LLVMConstantDataArrayValueKind
+	ConstantDataVectorValueKind    ValueKind = C.LLVMConstantDataVectorValueKind
+	ConstantIntValueKind           ValueKind = C.LLVMConstantIntValueKind
+	ConstantFPValueKind            ValueKind = C.LLVMConstantFPValueKind
+	ConstantPointerNullValueKind   ValueKind = C.LLVMConstantPointerNullValueKind
+	ConstantTokenNoneValueKind     ValueKind = C.LLVMConstantTokenNoneValueKind
+	MetadataAsValueValueKind       ValueKind = C.LLVMMetadataAsValueValueKind
+	InlineAsmValueKind             ValueKind = C.LLVMInlineAsmValueKind
+	InstructionValueKind           ValueKind = C.LLVMInstructionValueKind
+	PoisonValueValueKind           ValueKind = C.LLVMPoisonValueValueKind
 )
 
 //-------------------------------------------------------------------------
@@ -702,6 +733,11 @@ func (v Value) SetName(name string) {
 	defer C.free(unsafe.Pointer(cname))
 	C.LLVMSetValueName(v.C, cname)
 }
+
+// ValueKind returns the kind of v. All instructions have the kind
+// InstructionValueKind.
+func (v Value) ValueKind() ValueKind { return ValueKind(C.LLVMGetValueKind(v.C)) }
+
 func (v Value) Dump()                       { C.LLVMDumpValue(v.C) }
 func (v Value) ReplaceAllUsesWith(nv Value) { C.LLVMReplaceAllUsesWith(v.C, nv.C) }
 func (v Value) HasMetadata() bool           { return C.LLVMHasMetadata(v.C) != 0 }

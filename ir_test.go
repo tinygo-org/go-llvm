@@ -401,3 +401,43 @@ func TestAppendToUsed(t *testing.T) {
 		}
 	}
 }
+
+func TestValueKind(t *testing.T) {
+	ctx := NewContext()
+	defer ctx.Dispose()
+	mod := ctx.NewModule("")
+	defer mod.Dispose()
+	i32 := ctx.Int32Type()
+	ptr := PointerType(i32, 0)
+	global := AddGlobal(mod, i32, "global")
+	fn := AddFunction(mod, "fn", FunctionType(i32, []Type{i32}, false))
+	entry := ctx.AddBasicBlock(fn, "entry")
+	builder := ctx.NewBuilder()
+	defer builder.Dispose()
+	builder.SetInsertPointAtEnd(entry)
+	add := builder.CreateAdd(fn.Param(0), ConstInt(i32, 1, false), "")
+	ret := builder.CreateRet(add)
+
+	for _, tc := range []struct {
+		name  string
+		value Value
+		want  ValueKind
+	}{
+		{"argument", fn.Param(0), ArgumentValueKind},
+		{"basic block", entry.AsValue(), BasicBlockValueKind},
+		{"function", fn, FunctionValueKind},
+		{"global", global, GlobalVariableValueKind},
+		{"constant expression", ConstPtrToInt(global, i32), ConstantExprValueKind},
+		{"int", ConstInt(i32, 0, false), ConstantIntValueKind},
+		{"float", ConstFloat(ctx.DoubleType(), 1), ConstantFPValueKind},
+		{"null pointer", ConstPointerNull(ptr), ConstantPointerNullValueKind},
+		{"zero array", ConstNull(ArrayType(i32, 2)), ConstantAggregateZeroValueKind},
+		{"undef", Undef(i32), UndefValueValueKind},
+		{"add", add, InstructionValueKind},
+		{"ret", ret, InstructionValueKind},
+	} {
+		if got := tc.value.ValueKind(); got != tc.want {
+			t.Errorf("%s: got kind %d, want %d", tc.name, got, tc.want)
+		}
+	}
+}
